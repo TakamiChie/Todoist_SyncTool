@@ -18,6 +18,7 @@ class EngawaCastProject extends SyncBase {
     Logger.log(projectName);
     // ★ 変更がなければ Todoist の処理を完全スキップ
     if (!this.datesChanged(recordingDate, publishDeadline, publishDate)) {
+      this.storeDates(recordingDate, publishDeadline, publishDate);
       Logger.log("日付に変更がないためスキップします");
       return;  // API 呼び出しゼロ
     }
@@ -118,6 +119,15 @@ class EngawaCastProject extends SyncBase {
   getStoredDates() {
     const props = PropertiesService.getScriptProperties();
     const id = this.record.id;
+    const stored = props.getProperty(`engawa_${id}_dates`);
+
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch (e) {
+        Logger.log(`保存済み日付JSONの解析に失敗しました: ${e}`);
+      }
+    }
 
     return {
       recording: props.getProperty(`engawa_${id}_recording`),
@@ -129,10 +139,16 @@ class EngawaCastProject extends SyncBase {
   storeDates(recording, publishDeadline, publishDate) {
     const props = PropertiesService.getScriptProperties();
     const id = this.record.id;
+    const dates = {
+      recording: recording || "",
+      publishDeadline: publishDeadline || "",
+      publishDate: publishDate || ""
+    };
 
-    props.setProperty(`engawa_${id}_recording`, recording || "");
-    props.setProperty(`engawa_${id}_publishDeadline`, publishDeadline || "");
-    props.setProperty(`engawa_${id}_publishDate`, publishDate || "");
+    props.setProperty(`engawa_${id}_dates`, JSON.stringify(dates));
+    props.deleteProperty(`engawa_${id}_recording`);
+    props.deleteProperty(`engawa_${id}_publishDeadline`);
+    props.deleteProperty(`engawa_${id}_publishDate`);
   }
 
   datesChanged(recording, publishDeadline, publishDate) {
