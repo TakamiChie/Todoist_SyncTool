@@ -58,6 +58,34 @@ class TodoistClient {
     return res.results || [];
   }
 
+  // 完了済みタスク一覧
+  getCompletedTasks(projectId) {
+    const until = new Date();
+    const since = new Date(until);
+    since.setMonth(since.getMonth() - 3);
+
+    const tasks = [];
+    let cursor = null;
+
+    do {
+      const params = [
+        `project_id=${encodeURIComponent(projectId)}`,
+        `since=${encodeURIComponent(since.toISOString())}`,
+        `until=${encodeURIComponent(until.toISOString())}`
+      ];
+
+      if (cursor) {
+        params.push(`cursor=${encodeURIComponent(cursor)}`);
+      }
+
+      const res = this.request("get", `/tasks/completed/by_completion_date?${params.join("&")}`);
+      tasks.push(...(res.results || res.items || []));
+      cursor = res.next_cursor || null;
+    } while (cursor);
+
+    return tasks;
+  }
+
   // タスク作成
   createTask(payload) {
     return this.request("post", "/tasks", payload);

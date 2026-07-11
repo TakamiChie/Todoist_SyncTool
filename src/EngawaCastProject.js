@@ -5,10 +5,6 @@ class EngawaCastProject extends SyncBase {
   }
 
   run() {
-    if(!this.canExecuteNow()){
-      Logger.log("実行時間外のため処理スキップ");
-      return;
-    }
     const status = this.getProp("ステータス").status?.name;
     if (status === "完了") return;
 
@@ -149,9 +145,9 @@ class EngawaCastProject extends SyncBase {
     );
   }
 
-  canExecuteNow(){
+  canExecuteNow() {
     const now = new Date();
     const hour = now.getHours();
-    return hour % 2 === 1;   // 偶数時刻のみ true
+    return hour % 2 === 0;   // 偶数時刻のみ true
   }
 }
