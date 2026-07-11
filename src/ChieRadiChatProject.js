@@ -27,7 +27,6 @@ class ChieRadiChatProject extends SyncBase {
 
     const project = this.ensureProject(this.getWeeklyProjectName(broadcastDate));
     this.syncTasks(project.id, broadcastDate);
-    this.storeDate(dateText);
   }
 
   ensureProject(name) {
@@ -193,20 +192,6 @@ class ChieRadiChatProject extends SyncBase {
     const d = new Date(date);
     d.setDate(d.getDate() - d.getDay() + weekday);
     return d;
-  }
-
-  getStoredDate() {
-    const props = PropertiesService.getScriptProperties();
-    return props.getProperty(`chieradi_chat_${this.record.id}_broadcastDate`);
-  }
-
-  storeDate(dateText) {
-    const props = PropertiesService.getScriptProperties();
-    props.setProperty(`chieradi_chat_${this.record.id}_broadcastDate`, dateText || "");
-  }
-
-  dateChanged(dateText) {
-    return this.getStoredDate() !== (dateText || "");
   }
 
   canExecuteNow() {
