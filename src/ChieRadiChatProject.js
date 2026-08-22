@@ -181,9 +181,13 @@ class ChieRadiChatProject extends SyncBase {
   }
 
   getWeeklyProjectName(date) {
-    const month = date.getMonth() + 1;
-    const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
-    const week = Math.floor((date.getDate() + firstDay.getDay() - 1) / 7) + 1;
+    const monday = new Date(date);
+    const daysSinceMonday = (monday.getDay() + 6) % 7;
+    monday.setDate(monday.getDate() - daysSinceMonday);
+
+    const month = monday.getMonth() + 1;
+    const firstDay = new Date(monday.getFullYear(), monday.getMonth(), 1);
+    const week = Math.floor((monday.getDate() + firstDay.getDay() - 1) / 7) + 1;
 
     return `${month}月${week}週`;
   }
